@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>fo-board — the AI tutor that draws it out</title>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;box-sizing:border-box}
+  body{font-family:Inter,sans-serif;background:#0f1420;color:#eef2f7;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;overflow:hidden}
+  .board{background:#fdfdf8;border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 0 0 10px #b9905c;max-width:760px;width:100%;padding:48px 40px 40px;position:relative}
+  .board:before{content:"";position:absolute;inset:10px;border-radius:12px;background:repeating-linear-gradient(0deg,transparent 0 31px,rgba(20,90,160,.07) 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,rgba(20,90,160,.07) 31px 32px);pointer-events:none}
+  h1{font-family:"Permanent Marker",cursive;color:#1a2a44;font-size:clamp(34px,7vw,58px);line-height:1.1}
+  h1 .u{position:relative;white-space:nowrap}
+  h1 .u:after{content:"";position:absolute;left:-2%;right:-2%;bottom:-6px;height:7px;border-radius:4px;background:#e03131;transform:scaleX(0);transform-origin:left;animation:ul .7s .5s forwards cubic-bezier(.2,.8,.2,1)}
+  @keyframes ul{to{transform:scaleX(1)}}
+  p{margin-top:18px;color:#33445f;font-size:17px;line-height:1.6;max-width:56ch}
+  .chip{display:inline-block;margin-top:22px;background:#1a2a44;color:#ffe9a8;font-weight:800;font-size:13px;letter-spacing:.12em;padding:10px 16px;border-radius:999px}
+  .chip i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ffe9a8;margin-right:9px;animation:bl 1.2s infinite}
+  @keyframes bl{50%{opacity:.25}}
+  .hint{position:absolute;top:12px;right:22px;color:#8b6f4e;font-size:12px;font-weight:600;transform:rotate(2deg)}
+  .tray{display:flex;gap:10px;margin-top:26px}
+  .mk{width:34px;height:14px;border-radius:8px;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+</style>
+</head>
+<body>
+  <div class="board">
+    <div class="hint">construction zone</div>
+    <h1>The AI tutor that <span class="u">draws it out</span>.</h1>
+    <p>A whiteboard where every explanation gets drawn: graphs computed, arrows drawn, steps built one stroke at a time while the tutor talks. Ask it anything, or snap your homework.</p>
+    <div class="chip"><i></i>BOARD PLAYER UNDER CONSTRUCTION</div>
+    <div class="tray">
+      <div class="mk" style="background:#1a1a1a"></div>
+      <div class="mk" style="background:#e03131"></div>
+      <div class="mk" style="background:#1971c2"></div>
+      <div class="mk" style="background:#2f9e44"></div>
+    </div>
+  </div>
+</body>
+</html>
