@@ -1,32 +1,38 @@
 addEventListener('fetch', event => event.respondWith(handle(event.request)));
-
 const ALLOW = 'https://fayon14.github.io';
 const CORS = {
-  'Access-Control-Allow-Origin': ALLOW,
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'authorization, content-type, accept, mcp-session-id, mcp-protocol-version',
-  'Access-Control-Expose-Headers': 'mcp-session-id',
-  'Access-Control-Max-Age': '86400'
+  'access-control-allow-origin': ALLOW,
+  'access-control-allow-methods': 'POST, OPTIONS',
+  'access-control-allow-headers': 'Content-Type, Authorization, Accept, mcp-session-id',
+  'access-control-max-age': '86400'
 };
-
 async function handle(req) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
-  if (req.method !== 'POST') return new Response('POST only', { status: 405, headers: CORS });
-  const auth = req.headers.get('authorization');
-  if (!auth) return new Response(JSON.stringify({ error: 'missing api key' }), { status: 401, headers: Object.assign({ 'content-type': 'application/json' }, CORS) });
-  const h = {
-    'authorization': auth,
-    'content-type': req.headers.get('content-type') || 'application/json',
-    'accept': req.headers.get('accept') || 'application/json, text/event-stream'
+  const origin = req.headers.get('origin') || '';
+  if (origin && origin !== ALLOW && origin !== 'null') {
+    return new Response(JSON.stringify({ error: 'bad origin' }), { status: 403, headers: Object.assign({ 'content-type': 'application/json' }, CORS) });
+  }
+  const bodyText = await req.text();
+  const fwd = {
+    'Content-Type': 'application/json',
+    'Accept': req.headers.get('accept') || 'application/json',
+    'Authorization': req.headers.get('authorization') || ''
   };
   const sid = req.headers.get('mcp-session-id');
-  if (sid) h['mcp-session-id'] = sid;
-  const up = await fetch('https://mcp.api.wajo.ai/fo', { method: 'POST', headers: h, body: await req.text() });
-  const out = new Headers();
-  for (const [k, v] of up.headers) {
-    const lk = k.toLowerCase();
-    if (lk.indexOf('access-control-allow') !== 0 && lk !== 'access-control-expose-headers') out.set(k, v);
+  if (sid) fwd['mcp-session-id'] = sid;
+  let r = null;
+  for (let a = 0; a < 2; a++) {
+    r = await fetch('https://mcp.api.wajo.ai/fo', { method: 'POST', headers: fwd, body: bodyText });
+    if ((r.status === 429 || r.status >= 500) && a === 0) {
+      await new Promise(res => setTimeout(res, 400));
+      continue;
+    }
+    break;
   }
-  for (const k in CORS) out.set(k, CORS[k]);
-  return new Response(up.body, { status: up.status, headers: out });
+  const h = new Headers();
+  h.set('content-type', r.headers.get('content-type') || 'application/json');
+  const osid = r.headers.get('mcp-session-id');
+  if (osid) h.set('mcp-session-id', osid);
+  for (const k in CORS) h.set(k, CORS[k]);
+  return new Response(r.body, { status: r.status, headers: h });
 }
