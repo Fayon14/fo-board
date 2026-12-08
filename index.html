@@ -981,11 +981,14 @@ const DEMO={title:'Projectile Motion',steps:[
   {op:'rect',at:'left',x:0.08,y:0.55,w:0.5,h:0.28,label:'table edge'},
   {op:'write',at:'right',text:'Two motions at once:',bold:true}]},
  {say:'Gravity pulls both straight down, exactly the same. Nothing pushes B forward after the throw.',ops:[
+  {op:'check',idx:0},
   {op:'arrow',at:'left',from:[0.28,0.2],to:[0.28,0.52],label:'gravity: A and B'},
   {op:'write',at:'right',text:'After the throw:\nno forward push!\nOnly gravity.',color:'red'}]},
  {say:'So their heights match the whole way down. Look at the curve: same drop, same time.',ops:[
+  {op:'check',idx:1},
   {op:'graph',at:'right',xMin:0,xMax:0.6,yMin:0,yMax:2,functions:[{fn:'2-4.9*x*x',color:'blue'}],xlabel:'time (s)',ylabel:'height (m)'}]},
  {say:'They land together. Sideways speed only decides how far B goes, not how fast it falls.',ops:[
+  {op:'check',idx:2},
   {op:'conclusion',text:'Same height + same start = land together. Faster sideways = farther, not slower.'}]}],
  quiz:[{q:'A is dropped, B is thrown sideways from the same height. Which lands first?',a:'Neither: they land at the same time.'}]};
 
