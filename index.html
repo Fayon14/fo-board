@@ -140,6 +140,19 @@ select.ctl{padding:5px 6px;font-size:12px}
  #stage{padding:60px 12px 12px}
  #frame{border-radius:12px}
 }#toast{max-width:72vw;line-height:1.35;white-space:normal}
+
+/* --- v4: ahaboard-style layout --- */
+#boardWrap{background:radial-gradient(circle at 1.2px 1.2px,rgba(35,48,71,.09) 1.2px,transparent 0) 0 0/22px 22px,#f3ecdd}
+#capLine{min-height:46px;display:flex;align-items:center;justify-content:center;text-align:center;color:#3b3222;font-family:'Caveat',cursive;font-size:22px;font-weight:700;margin-top:8px;padding:0 24px;white-space:pre-wrap}
+#capLine span{opacity:0;display:inline-block;animation:capIn .3s forwards}
+@keyframes capIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+#genOverlay{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#fff;border:1.5px solid #e5dcc6;border-radius:999px;padding:8px 18px;display:none;align-items:center;gap:10px;box-shadow:0 10px 26px rgba(35,48,71,.16);z-index:6;flex-direction:row}
+#suggestRow{display:none;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0 2px}
+.sugBtn{background:#fff;border:1.5px solid #d9cdb4;border-radius:14px;padding:9px 16px;font-family:inherit;font-size:14px;font-weight:700;color:#233047;cursor:pointer;box-shadow:0 2px 8px rgba(35,48,71,.07)}
+.sugBtn:hover{background:#fff7e6;border-color:#e0b95e}
+#quickChips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.chipBtn{background:#fbf7ec;border:1.5px solid #e5dcc6;border-radius:999px;padding:6px 13px;font-family:inherit;font-size:13px;font-weight:600;color:#6b5d3f;cursor:pointer}
+.chipBtn:hover{background:#fff;border-color:#d9b44a;color:#233047}
 </style>
 </head>
 <body>
@@ -195,7 +208,9 @@ select.ctl{padding:5px 6px;font-size:12px}
    </div>
   </div>
   <div id="capLine"></div>
+  <div id="suggestRow"></div>
   <div id="composer">
+   <div id="quickChips"></div>
    <div id="attachChips"></div>
    <textarea id="qIn" placeholder="Ask anything… or attach homework above"></textarea>
    <div id="compBtns">
@@ -246,7 +261,7 @@ select.ctl{padding:5px 6px;font-size:12px}
 'use strict';
 /* ================= config ================= */
 const CFG_KEY='foboard_cfg_v2';
-const DEF_CFG={provider:'fo',relay:'https://foboard.fayon14.workers.dev',foKey:'',foTool:'',gemKey:'',gemModel:'gemini-2.5-flash',voice:true,voiceName:''};
+const DEF_CFG={provider:'fo',relay:'https://foboard.fayon14.workers.dev',foKey:'',foTool:'',gemKey:'',gemModel:'gemini-2.5-flash',voice:true,voiceName:'edge:en-US-AndrewMultilingualNeural'};
 let CFG=Object.assign({},DEF_CFG);
 try{CFG=Object.assign(CFG,JSON.parse(localStorage.getItem(CFG_KEY)||'{}'));}catch(e){}
 function saveCfg(){localStorage.setItem(CFG_KEY,JSON.stringify(CFG));updProv();}
@@ -385,7 +400,7 @@ function opGraph(op){const z=zoneRect(op.at||'right');
  BD.addCur(op.at||'right',gh+64);}
 function opErase(op){const at=op.at&&(ZONES[op.at]?op.at:null);
  const z=at?zoneRect(at):{x:0,y:0,w:W,h:H};
- if(at)BD.cur[at]=0;
+ if(at)BD.cur[at]=0;if(!at||at==='right')BD.agenda=[];
  return{t0:0,dur:0.55,draw(p){g.save();g.fillStyle='#fdfdf8';g.fillRect(z.x,z.y,z.w*ease(p),z.h);
   g.restore();}};}
 function clamp01(v){v=+v;if(!isFinite(v))return 0.1;return Math.max(0,Math.min(1,v));}
@@ -404,7 +419,28 @@ function addOp(op){if(!op||!op.op)return;
   case 'table':opTable(op);break;
   case 'graph':opGraph(op);break;
   case 'erase':{const s=opErase(op);if(s)BD.push(s);break;}
+  case 'agenda':opAgenda(op);break;
+  case 'check':opCheck(op);break;
  }}
+function opAgenda(op){const at='right';const z=zoneRect(at);
+ const items=(op.items||[]).slice(0,6).map(String);const title=String(op.title||"Today's Path").slice(0,40);
+ let cy=BD.curY(at)+34;const cx=z.x+18;
+ BD.push(txtStroke(cx,cy,30,'#233047',title,true));cy+=48;
+ BD.agenda=[];
+ items.forEach(it=>{const yy=cy+11;
+  BD.push({t0:0,dur:0.22,draw(p){g.strokeStyle='#233047';g.lineWidth=3;g.beginPath();g.arc(cx+11,yy,11*(0.25+0.75*p),0,7);g.stroke();}});
+  BD.push(txtStroke(cx+34,yy+9,24,'#233047',it,false));
+  BD.agenda.push({x:cx+11,y:yy});cy+=40;});
+ BD.addCur(at,cy-BD.curY(at));}
+function opCheck(op){const list=BD.agenda||[];const i=+op.idx;if(!(i>=0)||i>=list.length)return;const a=list[i];
+ BD.push({t0:0,dur:0.45,draw(p){g.strokeStyle='#2f9e5f';g.lineWidth=4.5;
+  const r=11*Math.min(1,p*2);
+  if(r>0){g.beginPath();g.arc(a.x,a.y,r,0,7);g.stroke();}
+  if(p>0.45){const q=Math.min(1,(p-0.45)/0.55),q1=Math.min(1,q*2),q2=Math.max(0,q*2-1);
+   const A={x:a.x-5,y:a.y+1},B={x:a.x-1,y:a.y+5},C={x:a.x+6,y:a.y-6};
+   g.beginPath();g.moveTo(A.x,A.y);g.lineTo(A.x+(B.x-A.x)*q1,A.y+(B.y-A.y)*q1);
+   if(q2>0)g.lineTo(B.x+(C.x-B.x)*q2,B.y+(C.y-B.y)*q2);
+   g.stroke();}}});}
 
 /* ================= expression evaluator ================= */
 function evalFn(src,x){
@@ -443,16 +479,16 @@ function loop(ts){const dt=Math.min(0.05,(ts-lastTs)/1000);lastTs=ts;
  drawBoard(t);requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
 function sayStep(i){const st=TL.steps[i];if(!st)return;
- $('capLine').textContent=st.say||'';
+ {const cl=$('capLine');cl.innerHTML='';(st.say||'').split(/(\s+)/).forEach((w,i)=>{if(!w)return;const s=document.createElement('span');s.textContent=w;s.style.animationDelay=Math.min(i*0.03,1.4)+'s';cl.appendChild(s);});}
  if(st.say)speak(st.say);
  if(st.ask&&STYLE==='interactive'&&!ASK.open){setTimeout(()=>openAsk(st),400);}}
 function updPlayBtn(){$('playBtn').textContent=playing?'⏸':'▶';}
 function play(){if(!TL.dur)return;if(t>=TL.dur)t=0;playing=true;updPlayBtn();}
-function pause(){playing=false;updPlayBtn();if(window.speechSynthesis)speechSynthesis.cancel();}
+function pause(){playing=false;updPlayBtn();cancelVoice();}
 $('playBtn').onclick=()=>{playing?pause():play();};
-$('restartBtn').onclick=()=>{t=0;lastSpoken=-1;if(window.speechSynthesis)speechSynthesis.cancel();play();};
-$('prevBtn').onclick=()=>{const i=stepAt(t);const ni=Math.max(0,i-1);t=TL.stepT[ni];lastSpoken=ni-1;if(window.speechSynthesis)speechSynthesis.cancel();};
-$('nextBtn').onclick=()=>{const i=stepAt(t);const ni=Math.min(TL.stepT.length-1,i+1);t=TL.stepT[ni];lastSpoken=ni-1;if(window.speechSynthesis)speechSynthesis.cancel();};
+$('restartBtn').onclick=()=>{t=0;lastSpoken=-1;cancelVoice();play();};
+$('prevBtn').onclick=()=>{const i=stepAt(t);const ni=Math.max(0,i-1);t=TL.stepT[ni];lastSpoken=ni-1;cancelVoice();};
+$('nextBtn').onclick=()=>{const i=stepAt(t);const ni=Math.min(TL.stepT.length-1,i+1);t=TL.stepT[ni];lastSpoken=ni-1;cancelVoice();};
 $('spdSel').onchange=e=>{speed=+e.target.value;};
 $('voiceBtn').onclick=()=>{CFG.voice=!CFG.voice;saveCfg();$('voiceBtn').className='ctl'+(CFG.voice?' on':'');};
 $('voiceBtn').className='ctl'+(CFG.voice?' on':'');
@@ -475,23 +511,53 @@ function refreshVoices(){if(!('speechSynthesis' in window))return;
  const sel=$('voiceSel');if(sel){const cur=CFG.voiceName||'';
   sel.innerHTML='<option value="">Auto (best available)</option>';
   VOICES.slice(0,14).forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=v.name+' ('+v.lang+')';sel.appendChild(o);});
-  sel.value=[].some.call(sel.options,o=>o.value===cur)?cur:'';}}
+  sel.value=[].some.call(sel.options,o=>o.value===cur)?cur:'';addEdgeVoices();}}
+function addEdgeVoices(){const sel=$('voiceSel');if(!sel)return;if([].some.call(sel.options,o=>String(o.value).indexOf('edge:')===0))return;
+ const E=[['edge:en-US-AndrewMultilingualNeural','Andrew · US (human-like)'],['edge:en-US-EmmaMultilingualNeural','Emma · US (human-like)'],['edge:en-GB-RyanNeural','Ryan · UK (human-like)'],['edge:en-GB-SoniaNeural','Sonia · UK (human-like)']];
+ const sep=document.createElement('option');sep.value='';sep.textContent='── natural voices ──';sep.disabled=true;sel.insertBefore(sep,sel.firstChild);
+ E.forEach(pr=>{const o=document.createElement('option');o.value=pr[0];o.textContent=pr[1];sel.insertBefore(o,sep);});
+ if(CFG.voiceName&&[].some.call(sel.options,o=>o.value===CFG.voiceName))sel.value=CFG.voiceName;}
 if('speechSynthesis' in window){refreshVoices();speechSynthesis.onvoiceschanged=refreshVoices;$('langSel').onchange=refreshVoices;}
-function speak(txt){if(!CFG.voice||!('speechSynthesis' in window))return;
+function ratePct(){const r=Math.min(1.5,1.02*speed);const p=Math.round((r-1)*100);return (p>=0?'+':'')+p+'%';}
+function cancelVoice(){stopNN();if(window.speechSynthesis){try{if(speechSynthesis.paused)speechSynthesis.resume();}catch(e){}speechSynthesis.cancel();}}
+const TTSCACHE=new Map();let NNAUDIO=null,NNQ=Promise.resolve();
+function stopNN(){if(NNAUDIO){try{NNAUDIO.close();}catch(e){}NNAUDIO=null;}NNQ=Promise.resolve();}
+async function fetchTTS(pt,v,rate){const key=v+'|'+rate+'|'+pt;let p=TTSCACHE.get(key);
+ if(!p){p=fetch(CFG.relay+'/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:pt,voice:v,rate:rate})})
+  .then(async r=>{if(!r.ok){let d='';try{d=(await r.json()).error||'';}catch(e){}throw new Error('voice HTTP '+r.status+(d?': '+d:''));}return r.arrayBuffer();})
+  .then(b=>{TTSCACHE.set(key,b);return b;});TTSCACHE.set(key,p);}
+ return p;}
+async function playBuf(buf){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('no audio context');
+ if(!NNAUDIO){NNAUDIO=new AC();try{await NNAUDIO.resume();}catch(e){}}
+ const ab=await NNAUDIO.decodeAudioData(buf.slice(0));
+ return new Promise(res=>{const src=NNAUDIO.createBufferSource();src.buffer=ab;src.connect(NNAUDIO.destination);src.onended=res;src.start();});}
+async function speakEdgeSeq(parts){const v=String(CFG.voiceName||'').slice(5),rate=ratePct();
+ const ps=parts.map(pt=>fetchTTS(pt,v,rate).catch(e=>({err:e,pt})));
+ for(let i=0;i<parts.length;i++){const b=await ps[i];
+  if(b&&b.err){speakBrowser(b.pt);continue;}
+  try{await playBuf(b);}catch(e){speakBrowser(parts[i]);}}}
+function speak(txt){if(!CFG.voice)return;
+ if(String(CFG.voiceName||'').indexOf('edge:')===0){const parts=txt.match(/[^.!?]+[.!?]*\s*/g)||[txt];
+  const clean=parts.map(p=>p.trim()).filter(Boolean);if(!clean.length)return;
+  NNQ=NNQ.then(()=>speakEdgeSeq(clean)).catch(()=>{});return;}
+ speakBrowser(txt);}
+function speakBrowser(txt){if(!('speechSynthesis' in window))return;
  try{if(speechSynthesis.paused)speechSynthesis.resume();}catch(e){}
  const parts=txt.match(/[^.!?]+[.!?]*\s*/g)||[txt];
  parts.forEach(pt=>{pt=pt.trim();if(!pt)return;
   const u=new SpeechSynthesisUtterance(pt);
   u.rate=Math.min(1.5,1.02*speed);u.pitch=1.04;
-  if(CFG.voiceName){const v=VOICES.find(v=>v.name===CFG.voiceName);if(v)u.voice=v;}
+  if(CFG.voiceName&&String(CFG.voiceName).indexOf('edge:')!==0){const v=VOICES.find(v=>v.name===CFG.voiceName);if(v)u.voice=v;}
   else if(chosenVoice)u.voice=chosenVoice;
   speechSynthesis.speak(u);});}
 $('voiceSel').onchange=e=>{CFG.voiceName=e.target.value;saveCfg();};
 
 /* ================= prompts ================= */
 const SCHEMA_DOC=`OUTPUT: return ONLY valid JSON (no markdown, no code fences, no commentary), shaped exactly:
-{"title":"short lesson title","steps":[{"say":"one or two spoken sentences","ask":true?,"ops":[op,...]}],"quiz":[{"q":"question","a":"answer"}]}
+{"title":"short lesson title","steps":[{"say":"one or two spoken sentences","ask":true?,"ops":[op,...],"next":["..",".."]?}],"quiz":[{"q":"question","a":"answer"}]}
 OP TYPES (use ONLY these):
+{"op":"agenda","title":"Today's Path","items":["..","..",".."]}
+{"op":"check","idx":0}
 {"op":"title","text":"..."}
 {"op":"write","at":"left|right|bottom","text":"...","color":"black|red|blue|green","bold":true}
 {"op":"line","at":"left|right","from":[fx,fy],"to":[fx,fy]}
@@ -504,7 +570,9 @@ OP TYPES (use ONLY these):
 {"op":"table","at":"left|right","headers":[".."],"rows":[["..",".."]]}
 {"op":"graph","at":"left|right","xMin":0,"xMax":1,"yMin":0,"yMax":1,"xlabel":"..","ylabel":"..","functions":[{"fn":"expression in x","color":"blue|red|green"}],"points":[[x,y]]}
 {"op":"conclusion","text":"..."}
-RULES: all coordinates are fractions 0..1 of that zone's box. Exactly one title op first. 5 to 9 steps. Every write is short (under 12 words per line). Graphs: fn is a math expression of x using only + - * / ^ ( ) sin cos tan sqrt abs log. End the last step with a conclusion op. quiz: exactly three short questions on the trickiest points, one-line answers.`;
+RULES: all coordinates are fractions 0..1 of that zone's box. Exactly one title op first. 5 to 9 steps. Every write is short (under 12 words per line). Graphs: fn is a math expression of x using only + - * / ^ ( ) sin cos tan sqrt abs log. End the last step with a conclusion op. quiz: exactly three short questions on the trickiest points, one-line answers.
+LESSON STRUCTURE: 1) ALWAYS start the lesson with an agenda op on the right: {"op":"agenda","title":"Today's Path","items":["...","...","..."]} listing 3-5 parts. 2) When a part is fully taught, emit {"op":"check","idx":N} where N is that item's number minus 1, before moving on. 3) Use a highlight op on the 1-2 KEY phrases per section (yellow marker). 4) Write formulas and equations with color "blue", key warnings with "red", normal notes black. 5) The LAST step must include "next":["...","..."]: two short, specific follow-up explorations the student could pick next.
+`;
 function sysPrompt(){const lang=$('langSel').value||'English';
  const style=STYLE==='interactive'
  ?'STYLE: interactive tutor. Every 2 or 3 steps, make one step a check-in: set "ask":true on it and its "say" is one short question the student should try to answer. After their answer the app sends it back to you.'
@@ -539,13 +607,20 @@ async function mcpPost(cfg,body,sid){
   }catch(e){if((e.message||'').indexOf('Fo ')===0)throw e;err=e;if(a===0){await new Promise(res=>setTimeout(res,500));}}
  }
  if(out)return out;throw err||new Error('Fo endpoint unreachable.');}
-async function foSession(){const init=await mcpPost(CFG,{jsonrpc:'2.0',id:1,method:'initialize',params:{protocolVersion:'2025-03-26',capabilities:{},clientInfo:{name:'fo-board',version:'1.0'}}});
+const SESS_KEY='foboard_sess_v1';
+function sessCache(sid,tool){try{localStorage.setItem(SESS_KEY,JSON.stringify({sid:sid,tool:tool,ts:Date.now()}));}catch(e){}}
+function sessClear(){try{localStorage.removeItem(SESS_KEY);}catch(e){}}
+async function foSession(){
+ if(CFG.foKey){try{const s=JSON.parse(localStorage.getItem(SESS_KEY)||'null');
+  if(s&&s.sid&&s.tool&&Date.now()-s.ts<1800000)return{sid:s.sid,tools:[{name:s.tool}]};}catch(e){}}
+ const init=await mcpPost(CFG,{jsonrpc:'2.0',id:1,method:'initialize',params:{protocolVersion:'2025-03-26',capabilities:{},clientInfo:{name:'fo-board',version:'1.0'}}});
  const sid=init._sid;
- try{await mcpPost(CFG,{jsonrpc:'2.0',method:'notifications/initialized'},sid);}catch(e){}
- if(CFG.foTool)return{sid,tools:[{name:CFG.foTool}]};
+ mcpPost(CFG,{jsonrpc:'2.0',method:'notifications/initialized'},sid).catch(()=>{});
+ if(CFG.foTool){sessCache(sid,CFG.foTool);return{sid,tools:[{name:CFG.foTool}]};}
  const tools=await mcpPost(CFG,{jsonrpc:'2.0',id:2,method:'tools/list'},sid);
  const tl=(tools.result&&tools.result.tools)||[];
  try{localStorage.setItem('foboard_tools',tl.map(t=>t.name).join(','));}catch(e){}
+ const pt=pickTool(tl);if(pt)sessCache(sid,pt.name||pt);
  return{sid,tools:tl};}
 function pickTool(tools){if(CFG.foTool)return{name:CFG.foTool};
  const pref=[/task/i,/message/i,/ask|chat|send|run|do|prompt/i];
@@ -557,14 +632,23 @@ function toolArgKey(tool){const sch=tool&&tool.inputSchema;if(sch&&sch.propertie
  return 'message';}
 async function foCall(sid,tool,args){const r=await mcpPost(CFG,{jsonrpc:'2.0',id:9,method:'tools/call',params:{name:tool,arguments:args}},sid);
  const c=(r.result&&r.result.content)||[];return c.map(x=>x&&x.text||'').join('\n');}
-async function foComplete(prompt){const s=await foSession();
- if(!s.tools.length)throw new Error('Fo MCP connected but lists no tools.');
- const tool=pickTool(s.tools);const k=toolArgKey(tool);
- const tries=[k,'message','task','prompt','text','input','query'].filter((v,i,a)=>a.indexOf(v)===i);
- let lastErr=null;
- for(const key of tries){let out=null;try{out=await foCall(s.sid,tool.name||tool,{[key]:prompt});}catch(e){lastErr=e;if(String(e.message||'').indexOf('Fo rejected')===0)throw e;continue;}
-  if(out&&out.trim())return out;}
- throw lastErr||new Error('Fo tool "'+(tool.name||'?')+'" returned nothing.');}
+async function foComplete(prompt){
+ let retryLeft=true;
+ while(true){
+  const s=await foSession();
+  if(!s.tools.length){if(retryLeft){retryLeft=false;sessClear();continue;}throw new Error('Fo MCP connected but lists no tools.');}
+  const tool=pickTool(s.tools);const k=toolArgKey(tool);
+  const tries=[k,'message','task','prompt','text','input','query'].filter((v,i,a)=>a.indexOf(v)===i);
+  let lastErr=null,needNew=false;
+  for(const key of tries){let out=null;
+   try{out=await foCall(s.sid,tool.name||tool,{[key]:prompt});}
+   catch(e){lastErr=e;if(String(e.message||'').indexOf('Fo rejected')===0)throw e;
+    const m=String(e.message||'').toLowerCase();
+    if(retryLeft&&(m.indexOf('session')>=0||m.indexOf('http 400')>=0||m.indexOf('http 404')>=0)){needNew=true;break;}
+    continue;}
+   if(out&&out.trim())return out;}
+  if(needNew){retryLeft=false;sessClear();continue;}
+  throw lastErr||new Error('Fo tool "'+(tool.name||'?')+'" returned nothing.');}}
 async function gemCall(parts,sys,useJson){
  const body={contents:[{role:'user',parts}],systemInstruction:{parts:[{text:sys}]},
   generationConfig:Object.assign({temperature:0.5},useJson?{responseMimeType:'application/json'}:{})};
@@ -580,7 +664,7 @@ function extractJson(txt){if(!txt)return null;let s=String(txt).trim();
  const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<0)return null;
  try{return JSON.parse(s.slice(a,b+1));}catch(e){return null;}}
 function normScript(j){if(!j)return null;const steps=j.steps||j.board||j.lesson;if(!Array.isArray(steps))return null;
- const out=steps.map(st=>({say:String(st&&st.say||'').slice(0,400),ask:!!st.ask,ops:(st&&st.ops||[]).filter(op=>op&&typeof op.op==='string')}));
+ const out=steps.map(st=>({say:String(st&&st.say||'').slice(0,400),ask:!!st.ask,ops:(st&&st.ops||[]).filter(op=>op&&typeof op.op==='string'),next:Array.isArray(st.next)?st.next.map(String).slice(0,2):null}));
  if(!out.length)return null;
  return{title:String(j.title||'').slice(0,80),steps:out,quiz:Array.isArray(j.quiz)?j.quiz.slice(0,6):[]};}
 async function genScript(basePrompt){
@@ -608,7 +692,7 @@ const HIST_KEY='foboard_hist_v1';
 function getHist(){try{return JSON.parse(localStorage.getItem(HIST_KEY)||'[]');}catch(e){return[];}}
 function setHist(h){localStorage.setItem(HIST_KEY,JSON.stringify(h.slice(0,30)));renderHist();}
 function renderHist(){const el=$('histList');el.innerHTML='';getHist().forEach((it,i)=>{const d=document.createElement('div');d.className='hist';d.textContent=(it.title||'Untitled')+' · '+new Date(it.ts).toLocaleDateString();
- d.onclick=()=>{buildTimeline(it.script);t=TL.dur;lastSpoken=TL.steps.length;$('lessonTitle').textContent=it.title;};el.appendChild(d);});}
+ d.onclick=()=>{buildTimeline(it.script);setSuggestions(it.script);t=TL.dur;lastSpoken=TL.steps.length;$('lessonTitle').textContent=it.title;};el.appendChild(d);});}
 function setStatus(msg){$('genMsg').textContent=msg;$('genOverlay').className='show';}
 function clearStatus(){$('genOverlay').className='';}
 function chipSel(containerId,attr,cb){const box=$(containerId);
@@ -619,9 +703,9 @@ chipSel('styleChips','s',v=>{STYLE=v;});
 $('burger').onclick=()=>$('side').classList.toggle('open');
 $('newBtn').onclick=()=>{newLesson();$('side').classList.remove('open');};
 function newLesson(){pause();BD.reset();TL.items=[];TL.stepT=[];TL.steps=[];TL.quiz=[];TL.dur=0;t=0;lastSpoken=-1;
- ATTACH=null;renderAttach();$('lessonTitle').textContent='';$('capLine').textContent='';$('qIn').value='';
+ ATTACH=null;renderAttach();$('lessonTitle').textContent='';$('capLine').textContent='';$('suggestRow').style.display='none';$('qIn').value='';
  closeAsk();closeQuiz();welcomeBoard();}
-$('demoBtn').onclick=()=>{newLesson();buildTimeline(DEMO);$('lessonTitle').textContent=TL.title;play();$('side').classList.remove('open');};
+$('demoBtn').onclick=()=>{newLesson();buildTimeline(DEMO);setSuggestions(DEMO);$('lessonTitle').textContent=TL.title;play();$('side').classList.remove('open');};
 
 /* welcome board */
 function welcomeBoard(){BD.reset();TL.items=BD.items;TL.stepT=[];TL.steps=[];TL.quiz=[];TL.title='';
@@ -697,6 +781,43 @@ document.addEventListener('keydown',e=>{const tg=e.target&&e.target.tagName;if(t
 
 /* send */
 $('sendBtn').onclick=sendLesson;
+function setSuggestions(script){const sr=$('suggestRow');sr.innerHTML='';
+ const last=script&&script.steps&&script.steps[script.steps.length-1];
+ const nx=last&&Array.isArray(last.next)?last.next.slice(0,2):[];
+ if(!nx.length){sr.style.display='none';return;}
+ nx.forEach(t2=>{const b=document.createElement('button');b.className='sugBtn';b.textContent=t2;
+  b.onclick=()=>{sr.style.display='none';sendFollow(t2);};sr.appendChild(b);});
+ sr.style.display='flex';}
+function appendTimeline(script){if(!TL.steps.length||!TL.items.length)return buildTimeline(script);
+ const first=TL.steps.length;
+ script.steps.forEach(st=>{TL.stepT.push(BD.end);(st.ops||[]).forEach(op=>addOp(op));BD.gap(0.3);TL.steps.push(st);});
+ if(script.quiz&&script.quiz.length)TL.quiz=TL.quiz.concat(script.quiz);
+ TL.dur=BD.end+0.4;return first;}
+function boardContext(){try{const s=TL.steps.filter(x=>x&&x.say).slice(-8).map(x=>x.say);return JSON.stringify({topic:TL.title,recent:s});}catch(e){return '{}';}}
+let FOLLOWBUSY=false;
+async function sendFollow(text){if(FOLLOWBUSY)return;if(!text)return;text=String(text).slice(0,300);FOLLOWBUSY=true;
+ pause();const cont=TL.steps.length>1;
+ const prompt=(cont?('FOLLOW-UP on the lesson already on the board. Do NOT start a new lesson and do NOT repeat earlier content; add ONLY the new steps that answer this, continuing the existing board. Student asks: '+text+'\n\nLesson so far: '+boardContext()+'\n\n'):'')+('Answer with the same JSON lesson format, 1-4 steps'+(cont?', and end with a short "next":[...] pair of follow-up ideas':', with an agenda op')+'.');
+ $('capLine').innerHTML='';setStatus('answering…');$('sendBtn').disabled=true;$('suggestRow').style.display='none';
+ try{const script=await genScript(prompt);clearStatus();
+  if(!script)throw new Error('Empty answer.');
+  const first=appendTimeline(script);
+  if(first===undefined||first===0){$('lessonTitle').textContent=TL.title;t=0;lastSpoken=-1;}
+  else{const st=TL.stepT[first]||0;t=st;lastSpoken=first-1;}
+  play();}catch(e){clearStatus();toast(e.message||'Something went wrong.');}
+ $('sendBtn').disabled=false;FOLLOWBUSY=false;}
+function fitFrame(){const w=$('boardWrap'),f=$('frame');if(!w||!f)return;const r=w.getBoundingClientRect();
+ let W=r.width,H=W*9/16;if(H>r.height){H=r.height;W=H*16/9;}
+ f.style.width=Math.max(320,Math.floor(W))+'px';f.style.height=Math.max(180,Math.floor(H))+'px';}
+window.addEventListener('resize',fitFrame);setTimeout(fitFrame,60);setTimeout(fitFrame,400);
+(function(){const qc=$('quickChips');if(!qc)return;
+ [['Explain this','Explain the part on the board again, more simply, with fresh drawings.'],
+  ['Simpler','Explain that more simply, like I am completely new to it.'],
+  ['Give an example','Give me a concrete worked example of that, drawn out on the board.'],
+  ['More detail','Go deeper on that: more detail and a second way to see it.'],
+  ["I'm lost",'I am lost. Back up and re-explain the last idea slowly, step by step.']]
+ .forEach(pr=>{const b=document.createElement('button');b.className='chipBtn';b.textContent=pr[0];b.onclick=()=>sendFollow(pr[1]);qc.appendChild(b);});})();
+if(CFG.provider==='fo'&&CFG.foKey){setTimeout(function(){foSession().catch(()=>{});},1500);}
 $('qIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendLesson();}});
 async function sendLesson(){const q=$('qIn').value.trim();
  if(!q&&!ATTACH){toast('Type a question or attach something first.');return;}
@@ -705,7 +826,7 @@ async function sendLesson(){const q=$('qIn').value.trim();
  if(ATTACH){if(ATTACH.kind==='text')core+=(core?'\n\n':'')+'Attached file "'+ATTACH.name+'":\n'+ATTACH.text;
   else core+=(core?'\n\n':'')+'(a photo of the problem is attached)';}
  const prompt=modePrompt(MODE,core);
- $('lessonTitle').textContent='';setStatus(MODE==='homework'?'working the problem…':'writing your lesson…');
+ $('lessonTitle').textContent='';$('suggestRow').style.display='none';setStatus(MODE==='homework'?'working the problem…':'writing your lesson…');
  $('sendBtn').disabled=true;
  try{
   let script;
@@ -714,7 +835,7 @@ async function sendLesson(){const q=$('qIn').value.trim();
   }else{script=await genScript(prompt);}
   clearStatus();
   if(!script)throw new Error('Empty lesson.');
-  buildTimeline(script);$('lessonTitle').textContent=TL.title;t=0;lastSpoken=-1;play();
+  buildTimeline(script);setSuggestions(script);$('lessonTitle').textContent=TL.title;t=0;lastSpoken=-1;play();
   const h=getHist();h.unshift({ts:Date.now(),title:TL.title,script});setHist(h);
   ATTACH=null;renderAttach();
  }catch(e){clearStatus();toast(e.message||'Something went wrong.');}
@@ -785,7 +906,7 @@ $('reteachBtn').onclick=async()=>{const missed=QZ.quiz.filter((q,i)=>QZ.marks[i]
 
 /* settings */
 function openSettings(){$('relayIn').value=CFG.relay;$('foKeyIn').value=CFG.foKey;$('foToolIn').value=CFG.foTool;
- $('gemKeyIn').value=CFG.gemKey;$('gemModelIn').value=CFG.gemModel;$('voiceSel').value=CFG.voiceName||'';refreshVoices();
+ $('gemKeyIn').value=CFG.gemKey;$('gemModelIn').value=CFG.gemModel;if(!CFG.voiceName){CFG.voiceName='edge:en-US-AndrewMultilingualNeural';}$('voiceSel').value=CFG.voiceName||'';refreshVoices();
  document.querySelectorAll('#settingsModal .radioRow .chip').forEach(c=>c.classList.toggle('on',c.dataset.p===CFG.provider));
  $('foSec').style.display=CFG.provider==='fo'?'':'none';$('gemSec').style.display=CFG.provider==='gemini'?'':'none';
  $('settingsModal').className='modal show';}
