@@ -14,7 +14,7 @@ html,body{height:100%}
 body{font-family:Inter,sans-serif;color:var(--ink);background:var(--bg);background-image:radial-gradient(#e6dfcd 1.1px,transparent 1.1px);background-size:24px 24px;overflow:hidden}
 #app{display:flex;height:100vh}
 #burger{display:none;position:fixed;top:14px;left:14px;z-index:40;background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:8px 12px;font-size:17px;cursor:pointer;box-shadow:0 4px 14px rgba(35,48,71,.08)}
-#side{width:256px;min-width:256px;padding:18px 14px 14px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;z-index:30;border-right:1px solid var(--line);background:rgba(255,255,255,.65);backdrop-filter:blur(4px)}
+#side{width:232px;min-width:232px;padding:18px 14px 14px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;z-index:30;border-right:1px solid var(--line);background:rgba(255,255,255,.65);backdrop-filter:blur(4px)}
 #logo{font-family:'Permanent Marker',cursive;font-size:24px;color:var(--ink);padding:2px 4px 10px}
 #logo b{color:var(--gold);-webkit-text-stroke:.6px #d99e00;padding:0 1px}
 .btn{background:var(--navy);color:#fff;border:0;border-radius:12px;padding:11px 14px;font-weight:800;font-size:13.5px;cursor:pointer;width:100%;font-family:inherit;box-shadow:0 3px 10px rgba(29,43,69,.18)}
@@ -37,8 +37,8 @@ select{width:100%;background:var(--soft);border:1px solid var(--line);color:var(
 #provDot{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:7px;padding:2px 4px;font-weight:600}
 #provDot i{width:8px;height:8px;border-radius:50%;background:#d64545;display:inline-block}
 #provDot.ok i{background:var(--green)}
-#stage{flex:1;display:flex;flex-direction:column;padding:16px 26px 14px;min-width:0;height:100vh}
-#topbar{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+#stage{flex:1;display:flex;flex-direction:column;padding:10px 16px 10px;min-width:0;height:100vh}
+#topbar{display:flex;align-items:center;gap:12px;margin-bottom:6px}
 #lessonTitle{font-family:'Permanent Marker',cursive;font-size:20px;color:var(--ink);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #controls{display:flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;box-shadow:0 2px 8px rgba(35,48,71,.05)}
 .ctl{background:transparent;border:0;color:var(--ink);border-radius:9px;padding:6px 9px;cursor:pointer;font-size:13px;font-weight:700;font-family:inherit}
@@ -46,7 +46,7 @@ select{width:100%;background:var(--soft);border:1px solid var(--line);color:var(
 .ctl.on{background:#fff6dd;color:#8a6d00}
 select.ctl{padding:5px 6px;font-size:12px}
 #boardWrap{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
-#frame{position:relative;width:min(100%,1120px);height:auto;aspect-ratio:16/9;max-height:100%;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 44px rgba(35,48,71,.13),0 2px 8px rgba(35,48,71,.06);overflow:hidden}
+#frame{position:relative;width:min(100%,1560px);height:auto;aspect-ratio:16/9;max-height:100%;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 44px rgba(35,48,71,.13),0 2px 8px rgba(35,48,71,.06);overflow:hidden}
 #board{position:absolute;inset:0;width:100%;height:100%;background:#fdfcf8}
 #genOverlay{position:absolute;inset:0;background:rgba(253,252,248,.94);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:5}
 #genOverlay.show{display:flex}
@@ -60,7 +60,7 @@ select.ctl{padding:5px 6px;font-size:12px}
 #askIn{flex:1;border:1px solid #ecd98f;border-radius:10px;padding:9px 12px;font-family:inherit;font-size:14px;background:#fffdf4;color:var(--ink)}
 #askGo{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:800;cursor:pointer;font-family:inherit}
 #capLine{min-height:24px;text-align:center;color:#8a7433;font-family:'Caveat',cursive;font-size:19px;font-weight:700;margin-top:10px}
-#composer{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(35,48,71,.07)}
+#composer{margin-top:8px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:9px 14px;box-shadow:0 6px 20px rgba(35,48,71,.07)}
 #attachChips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 #attachChips:empty{margin:0}
 .atchip{background:#fff6dd;color:#6b5300;border:1px solid #f3d477;border-radius:9px;padding:5px 10px;font-size:12px;font-weight:700;display:flex;gap:8px;align-items:center}
@@ -139,7 +139,8 @@ select.ctl{padding:5px 6px;font-size:12px}
  #side.open{left:0;box-shadow:20px 0 50px rgba(35,48,71,.2)}
  #stage{padding:60px 12px 12px}
  #frame{border-radius:12px}
-}</style>
+}#toast{max-width:72vw;line-height:1.35;white-space:normal}
+</style>
 </head>
 <body>
 
@@ -252,7 +253,7 @@ function saveCfg(){localStorage.setItem(CFG_KEY,JSON.stringify(CFG));updProv();}
 function updProv(){const d=document.getElementById('provDot');
  const ok=CFG.provider==='fo'?!!CFG.foKey:!!CFG.gemKey;
  d.className=ok?'ok':'';d.querySelector('span').textContent=CFG.provider==='fo'?(ok?'Fo connected':'Fo: no key yet'):(ok?'Gemini connected':'Gemini: no key yet');}
-function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.className='show';clearTimeout(t._h);t._h=setTimeout(()=>t.className='',4200);}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.className='show';clearTimeout(t._h);t._h=setTimeout(()=>t.className='',7000);}
 const $=id=>document.getElementById(id);
 
 /* ================= board engine ================= */
@@ -510,21 +511,22 @@ function sysPrompt(){const lang=$('langSel').value||'English';
  :'STYLE: lecture. Teach continuously like a video. Never ask the student questions; keep the steps flowing.';
  return 'You are the tutor inside fo-board, an AI whiteboard app. You explain things by drawing on a whiteboard while you talk. Never mention being an AI. Write and teach in '+lang+'. '+style+'\n'+SCHEMA_DOC;}
 function modePrompt(mode,core){
- if(mode==='homework')return 'HOMEWORK MODE. The student gives a problem. Guide, do not dump: one nudge per step, draw the setup and method, and only confirm the full answer in the final step. Problem/material:\n'+core;
- if(mode==='exam')return 'EXAM PREP MODE. The student gives study material. Walk through every key point one by one, flag the classic traps with badge ops, and end with a 3-question quiz.\nMATERIAL:\n'+core;
- return 'TOPIC MODE. Teach this from zero with drawings that make it click: '+core;}
+ if(mode==='homework')return 'HOMEWORK MODE. The student gives a problem. First silently work out teacher\'s notes: the worked solution, the two likeliest mistakes, the teaching order. Then guide, do not dump: one hint at a time, draw the setup and method, and pause with a \'Your turn\' step so the student tries it before you confirm. Only reveal the full answer in the final step. Problem/material:\n'+core;
+ if(mode==='exam')return 'EXAM PREP MODE. The student gives study material. First silently plan teacher\'s notes (worked answers, classic traps, teaching order). Then walk through every key point one by one, flag the classic traps with badge ops, pause with a \'Your turn\' step after each hard one, and end with a 3-question quiz.\nMATERIAL:\n'+core;
+ return 'TOPIC MODE. First silently work out teacher\'s notes: the worked explanation, the two likeliest misconceptions, and the teaching order. Then teach this from zero with drawings that make it click, pausing with a \'Your turn\' step so the student tries it before you continue: '+core;}
 
 /* ================= model adapters ================= */
+async function errText(r){try{const t=await r.text();let d='';try{const j=JSON.parse(t);d=(j.error&&(j.error.message||j.error))||j.message||'';}catch(e){d='';}if(!d&&t)d=t.slice(0,140);return 'Fo endpoint error (HTTP '+r.status+')'+(d?': '+String(d).slice(0,140):'');}catch(e){return 'Fo endpoint error (HTTP '+r.status+')';}}
 async function mcpPost(cfg,body,sid){
  let out=null,err=null;
- for(let a=0;a<2;a++){
+ for(let a=0;a<3;a++){
   try{
    const r=await fetch(cfg.relay,{method:'POST',
-    headers:Object.assign({'Content-Type':'application/json','Accept':'application/json','Authorization':'Bearer '+cfg.foKey},sid?{'mcp-session-id':sid}:{})
+    headers:Object.assign({'Content-Type':'application/json','Accept':'application/json, text/event-stream','Authorization':'Bearer '+cfg.foKey},sid?{'mcp-session-id':sid}:{})
     ,body:JSON.stringify(body)});
    if(r.status===401||r.status===403)throw new Error('Fo rejected the API key. Check it in Settings.');
-   if(r.status===429||r.status>=500){if(a===0){await new Promise(res=>setTimeout(res,500));continue;}throw new Error('Fo endpoint error (HTTP '+r.status+')');}
-   if(!r.ok)throw new Error('Fo endpoint error (HTTP '+r.status+')');
+   if(r.status===429||r.status>=500){if(a===0){await new Promise(res=>setTimeout(res,500));continue;}throw new Error(await errText(r));}
+   if(!r.ok){if(r.status===400&&body&&body.method==='initialize'&&!body._oldProto){body=JSON.parse(JSON.stringify(body));body.params=Object.assign({},body.params,{protocolVersion:'2024-11-05'});body._oldProto=1;continue;}throw new Error(await errText(r));}
    const sidOut=r.headers.get('mcp-session-id')||sid;
    const ct=r.headers.get('content-type')||'';
    let data=null;
@@ -559,9 +561,10 @@ async function foComplete(prompt){const s=await foSession();
  if(!s.tools.length)throw new Error('Fo MCP connected but lists no tools.');
  const tool=pickTool(s.tools);const k=toolArgKey(tool);
  const tries=[k,'message','task','prompt','text','input','query'].filter((v,i,a)=>a.indexOf(v)===i);
- for(const key of tries){const out=await foCall(s.sid,tool.name||tool,{[key]:prompt});
+ let lastErr=null;
+ for(const key of tries){let out=null;try{out=await foCall(s.sid,tool.name||tool,{[key]:prompt});}catch(e){lastErr=e;if(String(e.message||'').indexOf('Fo rejected')===0)throw e;continue;}
   if(out&&out.trim())return out;}
- throw new Error('Fo tool "'+(tool.name||'?')+'" returned nothing.');}
+ throw lastErr||new Error('Fo tool "'+(tool.name||'?')+'" returned nothing.');}
 async function gemCall(parts,sys,useJson){
  const body={contents:[{role:'user',parts}],systemInstruction:{parts:[{text:sys}]},
   generationConfig:Object.assign({temperature:0.5},useJson?{responseMimeType:'application/json'}:{})};
@@ -688,6 +691,9 @@ if('webkitSpeechRecognition' in window||'SpeechRecognition' in window){
   rec.onend=()=>{micStop();if(ASK.open&&live.value.trim())submitAsk();};
   rec.onerror=micStop;
   try{rec.start();}catch(e){micStop();toast('Mic did not start.');}};}
+
+/* keyboard: space play/pause, arrows step */
+document.addEventListener('keydown',e=>{const tg=e.target&&e.target.tagName;if(tg==='TEXTAREA'||tg==='INPUT'||tg==='SELECT')return;if(e.code==='Space'&&TL.dur){e.preventDefault();playing?pause():play();}else if(e.key==='ArrowRight'){const b=document.getElementById('nextBtn');if(b&&TL.dur)b.click();}else if(e.key==='ArrowLeft'){const b=document.getElementById('prevBtn');if(b&&TL.dur)b.click();}});
 
 /* send */
 $('sendBtn').onclick=sendLesson;
