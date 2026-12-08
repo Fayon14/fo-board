@@ -142,14 +142,24 @@ select.ctl{padding:5px 6px;font-size:12px}
 }#toast{max-width:72vw;line-height:1.35;white-space:normal}
 
 /* --- v4: ahaboard-style layout --- */
+#agendaPanel{position:absolute;top:16px;right:14px;background:rgba(255,255,255,.94);border:1.5px solid #e7dfcc;border-radius:16px;padding:12px 16px 14px;min-width:190px;max-width:250px;box-shadow:0 8px 22px rgba(35,48,71,.10);display:none;z-index:5;font-family:'Caveat',cursive}
+#agendaPanel .agTitle{font-size:22px;font-weight:800;color:#233047;margin-bottom:6px}
+.agItem{font-size:18px;color:#3b3222;padding:3px 8px;border-radius:8px;transition:background .45s,color .45s}
+.agItem.done{background:#d9f2e3;color:#1d6f45}
+.agItem .agNum{color:#8a7433;font-weight:700;margin-right:4px}
+#fabAsk{position:absolute;right:14px;bottom:14px;width:44px;height:44px;border-radius:50%;background:#fff;border:1.5px solid #e0d6bf;box-shadow:0 8px 20px rgba(35,48,71,.16);font-size:19px;font-weight:800;color:#233047;cursor:pointer;z-index:7;display:flex;align-items:center;justify-content:center;font-family:inherit}
+#fabMenu{position:absolute;right:14px;bottom:64px;display:none;flex-direction:column;gap:6px;z-index:7;align-items:flex-end}
+#fabMenu.show{display:flex}
+#fabMenu button{background:#fff;border:1.5px solid #e5dcc6;border-radius:12px;padding:8px 14px;font-family:inherit;font-size:13.5px;font-weight:700;color:#233047;cursor:pointer;box-shadow:0 6px 16px rgba(35,48,71,.12)}
+#fabMenu button:hover{background:#fff7e6;border-color:#e0b95e}
 #boardWrap{background:radial-gradient(circle at 1.2px 1.2px,rgba(35,48,71,.09) 1.2px,transparent 0) 0 0/22px 22px,#f3ecdd}
-#capLine{min-height:46px;display:flex;align-items:center;justify-content:center;text-align:center;color:#3b3222;font-family:'Caveat',cursive;font-size:22px;font-weight:700;margin-top:8px;padding:0 24px;white-space:pre-wrap}
-#capLine span{opacity:0;display:inline-block;animation:capIn .3s forwards}
-@keyframes capIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+#capLine{min-height:52px;display:block;text-align:center;color:#a7adb6;font-family:inherit;font-size:19.5px;font-weight:500;margin:8px auto 0;padding:6px 34px 0;line-height:1.45;max-width:980px}
+#capLine span{color:#a7adb6;transition:color .35s}
+#capLine span.said{color:#20242c;font-weight:700}
 #genOverlay{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#fff;border:1.5px solid #e5dcc6;border-radius:999px;padding:8px 18px;display:none;align-items:center;gap:10px;box-shadow:0 10px 26px rgba(35,48,71,.16);z-index:6;flex-direction:row}
-#suggestRow{display:none;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0 2px}
-.sugBtn{background:#fff;border:1.5px solid #d9cdb4;border-radius:14px;padding:9px 16px;font-family:inherit;font-size:14px;font-weight:700;color:#233047;cursor:pointer;box-shadow:0 2px 8px rgba(35,48,71,.07)}
-.sugBtn:hover{background:#fff7e6;border-color:#e0b95e}
+#suggestRow{display:none;flex-direction:column;gap:8px;max-width:600px;margin:8px auto 0;width:100%}
+.sugBtn{background:#f4eeda;border:1.5px solid #e3d9c0;border-radius:12px;padding:12px 18px;font-family:inherit;font-size:14.5px;font-weight:600;color:#233047;cursor:pointer;text-align:left;width:100%}
+.sugBtn:hover{background:#ece2c6;border-color:#d9b44a}
 #quickChips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
 .chipBtn{background:#fbf7ec;border:1.5px solid #e5dcc6;border-radius:999px;padding:6px 13px;font-family:inherit;font-size:13px;font-weight:600;color:#6b5d3f;cursor:pointer}
 .chipBtn:hover{background:#fff;border-color:#d9b44a;color:#233047}
@@ -203,8 +213,11 @@ select.ctl{padding:5px 6px;font-size:12px}
   <div id="boardWrap">
    <div id="frame">
     <canvas id="board"></canvas>
+    <div id="agendaPanel"></div>
     <div id="genOverlay"><div class="mk"></div><p id="genMsg">writing your lesson…</p></div>
     <div id="askBar"><div id="askQ"></div><div id="askRow"><input id="askIn" placeholder="your answer…"><button id="askGo">Answer</button></div></div>
+    <button id="fabAsk" title="Ask about this">?</button>
+    <div id="fabMenu"><button>I'm lost</button><button>More detail</button><button>Give an example</button></div>
    </div>
   </div>
   <div id="capLine"></div>
@@ -294,8 +307,8 @@ function wrapText(text,width,size,bold,fam){const out=[];String(text).split('\n'
   if(measure(t,size,bold,fam)>width&&line){out.push(line);line=w;}else line=t;});
  out.push(line);});return out;}
 
-const BD={items:[],end:0,cur:{left:0,right:0,bottom:0},
- reset(){this.items=[];this.end=0;this.cur={left:0,right:0,bottom:0};},
+const BD={items:[],end:0,cur:{left:0,right:0,bottom:0},boardH:900,
+ reset(){this.items=[];this.end=0;this.cur={left:0,right:0,bottom:0};this.boardH=900;ZONES.left.h=630;ZONES.right.h=630;ZONES.bottom.y=776;},
  gap(d){this.end+=d;},
  push(st){st.t0=this.end;this.end+=st.dur+0.03;this.items.push(st);},
  curY(at){const z=zoneRect(at);return z.y+(this.cur[at]||0);},
@@ -321,7 +334,7 @@ function ellStroke(cx,cy,rx,ry,color,width){const dur=0.75;
   g.beginPath();g.ellipse(cx,cy,rx,ry,0,-Math.PI/2,-Math.PI/2+Math.PI*2*p);g.stroke();}};}
 function gridBg(){g.save();g.strokeStyle='rgba(20,90,160,.07)';g.lineWidth=1.2;
  for(let x=32;x<W;x+=32){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();}
- for(let y=32;y<H;y+=32){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}g.restore();}
+ const bh0=BD.boardH||H;for(let y=32;y<bh0;y+=32){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}g.restore();}
 
 function opWrite(op,opts){const z=zoneRect(op.at||'left');const at=(ZONES[op.at]?op.at:'left');
  const isBottom=at==='bottom';const size=opts&&opts.size||op.size||30;
@@ -330,9 +343,9 @@ function opWrite(op,opts){const z=zoneRect(op.at||'left');const at=(ZONES[op.at]
  let fs=size,lines=wrapText(op.text||'',z.w-pad*2,fs,op.bold);
  const lh=()=>fs*1.16;
  let need=lines.length*lh();
- if(need>z.h-6){fs=Math.max(19,fs*(z.h-6)/need);lines=wrapText(op.text||'',z.w-pad*2,fs,op.bold);need=lines.length*lh();}
+ if(!isBottom&&BD.cur[at]+need>z.h-6){const extra=BD.cur[at]+need-(z.h-6)+150;ZONES[at].h+=extra;BD.boardH=Math.max(BD.boardH||900,z.y+ZONES[at].h+24);ZONES.bottom.y=BD.boardH-124;}
+ if(isBottom&&need>z.h-6){fs=Math.max(19,fs*(z.h-6)/need);lines=wrapText(op.text||'',z.w-pad*2,fs,op.bold);need=lines.length*lh();}
  let cy=BD.curY(at)+fs*0.9+4;const cx=z.x+pad;
- if(!isBottom&&BD.cur[at]+need>z.h){fs=Math.max(17,fs*0.8);lines=wrapText(op.text||'',z.w-pad*2,fs,op.bold);cy=BD.curY(at)+fs*0.9+4;}
  lines.forEach(ln=>{BD.push(txtStroke(cx,cy,fs,color,ln,op.bold));cy+=fs*1.16;});
  BD.addCur(at,need+13);}
 function opTitle(op){const z=ZONES.title;const size=46;
@@ -407,6 +420,10 @@ function clamp01(v){v=+v;if(!isFinite(v))return 0.1;return Math.max(0,Math.min(1
 function ease(p){return 1-Math.pow(1-Math.min(1,p),2);}
 
 function addOp(op){if(!op||!op.op)return;
+ const at=(ZONES[op.at]?op.at:'left');
+ const startN=BD.items.length;let cam=null,isSection=false;
+ if(op.op==='write'&&op.bold&&at!=='right'&&at!=='bottom'){BD.items.forEach(it=>it.dim=true);cam=camFitAll();isSection=true;}
+ const preY=BD.curY(at);
  switch(op.op){
   case 'title':opTitle(op);break;
   case 'write':opWrite(op);break;
@@ -421,26 +438,19 @@ function addOp(op){if(!op||!op.op)return;
   case 'erase':{const s=opErase(op);if(s)BD.push(s);break;}
   case 'agenda':opAgenda(op);break;
   case 'check':opCheck(op);break;
- }}
-function opAgenda(op){const at='right';const z=zoneRect(at);
- const items=(op.items||[]).slice(0,6).map(String);const title=String(op.title||"Today's Path").slice(0,40);
- let cy=BD.curY(at)+34;const cx=z.x+18;
- BD.push(txtStroke(cx,cy,30,'#233047',title,true));cy+=48;
- BD.agenda=[];
- items.forEach(it=>{const yy=cy+11;
-  BD.push({t0:0,dur:0.22,draw(p){g.strokeStyle='#233047';g.lineWidth=3;g.beginPath();g.arc(cx+11,yy,11*(0.25+0.75*p),0,7);g.stroke();}});
-  BD.push(txtStroke(cx+34,yy+9,24,'#233047',it,false));
-  BD.agenda.push({x:cx+11,y:yy});cy+=40;});
- BD.addCur(at,cy-BD.curY(at));}
-function opCheck(op){const list=BD.agenda||[];const i=+op.idx;if(!(i>=0)||i>=list.length)return;const a=list[i];
- BD.push({t0:0,dur:0.45,draw(p){g.strokeStyle='#2f9e5f';g.lineWidth=4.5;
-  const r=11*Math.min(1,p*2);
-  if(r>0){g.beginPath();g.arc(a.x,a.y,r,0,7);g.stroke();}
-  if(p>0.45){const q=Math.min(1,(p-0.45)/0.55),q1=Math.min(1,q*2),q2=Math.max(0,q*2-1);
-   const A={x:a.x-5,y:a.y+1},B={x:a.x-1,y:a.y+5},C={x:a.x+6,y:a.y-6};
-   g.beginPath();g.moveTo(A.x,A.y);g.lineTo(A.x+(B.x-A.x)*q1,A.y+(B.y-A.y)*q1);
-   if(q2>0)g.lineTo(B.x+(C.x-B.x)*q2,B.y+(C.y-B.y)*q2);
-   g.stroke();}}});}
+ }
+ if((op.op==='write'||op.op==='conclusion')&&!isSection){const used=BD.curY(at)-preY;const z=zoneRect(at);
+  cam=camFocus({x:z.x,y:Math.max(0,preY-26),w:z.w,h:used+90});}
+ else if(op.op==='table'||op.op==='graph'){const z=zoneRect(op.at||'left');
+  cam=camFocus({x:z.x,y:Math.max(0,z.y+(BD.cur[op.at||'left']||0)-330),w:z.w,h:370});}
+ for(let i=startN;i<BD.items.length;i++)BD.items[i].cam=cam;}
+let AG=null;
+function opAgenda(op){AG={items:(op.items||[]).slice(0,6).map(String)};const p=$('agendaPanel');
+ if(!p)return;p.innerHTML='';const t=document.createElement('div');t.className='agTitle';t.textContent=op.title||"Today's Path";p.appendChild(t);
+ AG.els=[];AG.items.forEach((it,i)=>{const d=document.createElement('div');d.className='agItem';
+  const n=document.createElement('span');n.className='agNum';n.textContent=(i+1)+'. ';d.appendChild(n);d.appendChild(document.createTextNode(it));p.appendChild(d);AG.els.push(d);});
+ p.style.display='block';}
+function opCheck(op){if(!AG||!AG.els)return;const i=+op.idx;if(!(i>=0)||i>=AG.els.length)return;AG.els[i].classList.add('done');}
 
 /* ================= expression evaluator ================= */
 function evalFn(src,x){
@@ -463,23 +473,47 @@ function evalFn(src,x){
 /* ================= timeline / playback ================= */
 const TL={items:[],stepT:[],dur:0,steps:[],quiz:[],title:''};
 let t=0,playing=false,lastTs=0,lastSpoken=-1,speed=1;
-function buildTimeline(script){BD.reset();TL.items=BD.items;TL.stepT=[];TL.steps=script.steps||[];TL.quiz=script.quiz||[];TL.title=script.title||'';
+function buildTimeline(script){BD.reset();AG=null;{const ap=$('agendaPanel');if(ap){ap.style.display='none';ap.innerHTML='';}}TL.items=BD.items;TL.stepT=[];TL.steps=script.steps||[];TL.quiz=script.quiz||[];TL.title=script.title||'';
  TL.steps.forEach(st=>{TL.stepT.push(BD.end);(st.ops||[]).forEach(op=>addOp(op));BD.gap(0.3);});
- TL.dur=BD.end+0.4;}
+ CAMT=camFitAll();TL.dur=BD.end+0.4;}
+let CAM={x:800,y:450,s:1},CAMT={x:800,y:450,s:1};
+function camFitAll(){const bh=BD.boardH||900;let s=Math.min(1,880/Math.max(bh,900));s=Math.max(0.62,s);return{x:800,y:bh/2,s:s};}
+function camFocus(r){let s=Math.min(1,1560/Math.max(320,r.w),860/Math.max(240,r.h));s=Math.max(0.62,Math.min(1,s));
+ const vw=W/s,vh=900/s;let cx=r.x+r.w/2,cy=r.y+r.h/2;
+ cx=Math.max(vw/2,Math.min(W-vw/2,cx));cy=Math.max(vh/2,Math.min(Math.max(vh/2,(BD.boardH||900)-vh/2),cy));
+ if((BD.boardH||900)<vh)cy=(BD.boardH||900)/2;
+ return{x:cx,y:cy,s:s};}
 function drawBoard(tt){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);
- const k=cv.width/W;g.setTransform(k,0,0,k,0,0);
- g.fillStyle='#fdfdf8';g.fillRect(0,0,W,H);gridBg();
- TL.items.forEach(it=>{const p=(tt-it.t0)/it.dur;if(p<=0)return;try{it.draw(Math.min(1,p));}catch(e){}});}
+ let tgt=null;const its=TL.items||[];
+ for(let i=0;i<its.length;i++){const it=its[i];if(it&&it.cam&&it.t0<=tt)tgt=it.cam;}
+ if(tgt)CAMT=tgt;
+ CAM.x+=(CAMT.x-CAM.x)*0.06;CAM.y+=(CAMT.y-CAM.y)*0.06;CAM.s+=(CAMT.s-CAM.s)*0.05;
+ const k=cv.width/W;
+ g.fillStyle='#f6f1e4';g.fillRect(0,0,cv.width,cv.height);
+ g.save();g.translate(cv.width/2,cv.height/2);g.scale(k*CAM.s,k*CAM.s);g.translate(-CAM.x,-CAM.y);
+ const bh=BD.boardH||900;
+ g.save();g.shadowColor='rgba(60,50,20,.14)';g.shadowBlur=26/(k*CAM.s);g.fillStyle='#fffdf6';g.fillRect(0,0,W,bh);g.restore();
+ gridBg();
+ its.forEach(it=>{const p=(tt-it.t0)/it.dur;if(p<=0)return;g.globalAlpha=it.dim?0.34:1;try{it.draw(Math.min(1,p));}catch(e){}g.globalAlpha=1;});
+ g.restore();}
 function stepAt(tt){let i=-1;for(let k=0;k<TL.stepT.length;k++)if(tt>=TL.stepT[k])i=k;return i;}
 function loop(ts){const dt=Math.min(0.05,(ts-lastTs)/1000);lastTs=ts;
  if(playing&&TL.dur>0){t+=dt*speed;
   const si=stepAt(t);
   if(si>lastSpoken){lastSpoken=si;sayStep(si);}
   if(t>=TL.dur){t=TL.dur;playing=false;onDone();updPlayBtn();}}
+ if(CAP)updCaption();
  drawBoard(t);requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
+let CAP=null;
+function updCaption(){if(!CAP)return;const n=Math.floor((performance.now()-CAP.t0)/CAP.wms);
+ CAP.spans.forEach((s,i)=>{if(i<n)s.classList.add('said');});
+ if(n>=CAP.spans.length)CAP=null;}
 function sayStep(i){const st=TL.steps[i];if(!st)return;
- {const cl=$('capLine');cl.innerHTML='';(st.say||'').split(/(\s+)/).forEach((w,i)=>{if(!w)return;const s=document.createElement('span');s.textContent=w;s.style.animationDelay=Math.min(i*0.03,1.4)+'s';cl.appendChild(s);});}
+ {const cl=$('capLine');cl.innerHTML='';const spans=[];
+  (st.say||'').split(/(\s+)/).forEach(w=>{if(!w||!w.trim())return;const s=document.createElement('span');s.textContent=w;cl.appendChild(s);cl.appendChild(document.createTextNode(' '));spans.push(s);});
+  const words=Math.max(1,spans.length);const est=Math.max(2.4,words*0.42)*1000/Math.max(.5,speed);
+  CAP={spans:spans,t0:performance.now(),wms:est/words};}
  if(st.say)speak(st.say);
  if(st.ask&&STYLE==='interactive'&&!ASK.open){setTimeout(()=>openAsk(st),400);}}
 function updPlayBtn(){$('playBtn').textContent=playing?'⏸':'▶';}
@@ -572,6 +606,7 @@ OP TYPES (use ONLY these):
 {"op":"conclusion","text":"..."}
 RULES: all coordinates are fractions 0..1 of that zone's box. Exactly one title op first. 5 to 9 steps. Every write is short (under 12 words per line). Graphs: fn is a math expression of x using only + - * / ^ ( ) sin cos tan sqrt abs log. End the last step with a conclusion op. quiz: exactly three short questions on the trickiest points, one-line answers.
 LESSON STRUCTURE: 1) ALWAYS start the lesson with an agenda op on the right: {"op":"agenda","title":"Today's Path","items":["...","...","..."]} listing 3-5 parts. 2) When a part is fully taught, emit {"op":"check","idx":N} where N is that item's number minus 1, before moving on. 3) Use a highlight op on the 1-2 KEY phrases per section (yellow marker). 4) Write formulas and equations with color "blue", key warnings with "red", normal notes black. 5) The LAST step must include "next":["...","..."]: two short, specific follow-up explorations the student could pick next.
+6) Each SECTION starts with a SHORT bold heading write op (2-5 words, bold, at 'left'). The agenda renders as a fixed side panel automatically, so still emit the agenda op first; the board's right side is free for side notes, labeled callout arrows and small diagrams.
 `;
 function sysPrompt(){const lang=$('langSel').value||'English';
  const style=STYLE==='interactive'
@@ -810,6 +845,11 @@ function fitFrame(){const w=$('boardWrap'),f=$('frame');if(!w||!f)return;const r
  let W=r.width,H=W*9/16;if(H>r.height){H=r.height;W=H*16/9;}
  f.style.width=Math.max(320,Math.floor(W))+'px';f.style.height=Math.max(180,Math.floor(H))+'px';}
 window.addEventListener('resize',fitFrame);setTimeout(fitFrame,60);setTimeout(fitFrame,400);
+
+(function(){const fb=$('fabAsk'),fm=$('fabMenu');if(!fb||!fm)return;
+ fb.onclick=()=>fm.classList.toggle('show');
+ const asks=["I'm lost. Back up and re-explain the last idea slowly, step by step.",'Go deeper on that: more detail and a second way to see it.','Give me a concrete worked example of that, drawn out on the board.'];
+ [...fm.querySelectorAll('button')].forEach((b,i)=>b.onclick=()=>{fm.classList.remove('show');sendFollow(asks[i]);});})();
 (function(){const qc=$('quickChips');if(!qc)return;
  [['Explain this','Explain the part on the board again, more simply, with fresh drawings.'],
   ['Simpler','Explain that more simply, like I am completely new to it.'],
